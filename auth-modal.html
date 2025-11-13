@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录注册模态框</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth-modal.css">
+</head>
+<body>
+    <!-- 页面内容示例 -->
+    <div class="page-content">
+        <h1>周深粉丝网站</h1>
+        <p>这是一个展示登录注册模态框的示例页面</p>
+        <button id="showAuthModal" class="auth-trigger">显示登录/注册模态框</button>
+    </div>
+
+    <!-- 登录/注册模态框 -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <div class="modal-header">
+                <h2>用户认证</h2>
+            </div>
+            
+            <!-- 选项卡 -->
+            <div class="tab">
+                <button class="tablinks active" id="loginTab">登录</button>
+                <button class="tablinks" id="registerTab">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
+            <div id="loginForm" class="tabcontent">
+                <form>
+                    <div class="form-group">
+                        <label for="loginIdentifier">用户名或邮箱:</label>
+                        <input type="text" id="loginIdentifier" name="identifier" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">密码:</label>
+                        <input type="password" id="loginPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="submit-btn">登录</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 注册表单 -->
+            <div id="registerForm" class="tabcontent" style="display: none;">
+                <form>
+                    <div class="form-group">
+                        <label for="registerUsername">用户名:</label>
+                        <input type="text" id="registerUsername" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">邮箱:</label>
+                        <input type="email" id="registerEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">密码:</label>
+                        <input type="password" id="registerPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">确认密码:</label>
+                        <input type="password" id="registerConfirmPassword" name="confirmPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="submit-btn">注册</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 简单的交互脚本用于演示
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('authModal');
+            const showBtn = document.getElementById('showAuthModal');
+            const closeBtn = document.getElementById('closeModal');
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            
+            // 显示模态框
+            showBtn.addEventListener('click', function() {
+                modal.style.display = 'block';
+            });
+            
+            // 关闭模态框
+            closeBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+            
+            // 点击背景关闭模态框
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // 选项卡切换
+            loginTab.addEventListener('click', function() {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('registerForm').style.display = 'none';
+            });
+            
+            registerTab.addEventListener('click', function() {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                document.getElementById('registerForm').style.display = 'block';
+                document.getElementById('loginForm').style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

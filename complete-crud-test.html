@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>完整 CRUD 操作测试</title>
+    <style>
+        :root {
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --pending-color: #6c757d;
+            --light-bg: #f8f9fa;
+            --dark-text: #333;
+            --light-text: #fff;
+            --border-radius: 5px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        .container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--dark-text);
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .step {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            background-color: #f1f3f4;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background-color: var(--pending-color);
+            color: var(--light-text);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .step-description {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .step-status {
+            font-size: 15px;
+            padding: 8px 0;
+        }
+
+        .status-pending {
+            color: var(--pending-color);
+        }
+
+        .status-success {
+            color: var(--success-color);
+        }
+
+        .status-error {
+            color: var(--error-color);
+        }
+
+        .status-in-progress {
+            color: var(--info-color);
+        }
+
+        .status-warning {
+            color: var(--warning-color);
+        }
+
+        .error-details {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: var(--border-radius);
+            color: #721c24;
+            display: none;
+        }
+
+        .data-display {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: var(--border-radius);
+            display: none;
+        }
+
+        .final-result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            display: none;
+        }
+
+        .result-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            overflow-x: auto;
+            white-space: pre-wrap;
+            max-height: 300px;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        button {
+            background-color: var(--info-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            background-color: var(--pending-color);
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>完整 CRUD 操作测试</h1>
+        <p>测试基于现有 works 表结构的完整 CRUD 操作（Create, Read, Update, Delete）</p>
+        
+        <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+                <div class="step-title">初始化 Supabase 客户端</div>
+                <div class="step-description">检查 Supabase CDN 是否加载成功并创建客户端实例</div>
+                <div id="step1-status" class="step-status status-pending">等待测试开始...</div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+                <div class="step-title">读取现有数据</div>
+                <div class="step-description">查询 works 表中的现有数据</div>
+                <div id="step2-status" class="step-status status-pending">等待上一步完成...</div>
+                <div id="step2-data" class="data-display">
+                    <strong>现有作品数据:</strong>
+                    <pre id="existing-data-pre"></pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+                <div class="step-title">创建测试作品</div>
+                <div class="step-description">向 works 表插入新的测试作品</div>
+                <div id="step3-status" class="step-status status-pending">等待上一步完成...</div>
+                <div id="step3-data" class="data-display">
+                    <strong>插入的作品数据:</strong>
+                    <pre id="insert-data-pre"></pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+                <div class="step-title">更新测试作品</div>
+                <div class="step-description">更新刚刚插入的测试作品信息</div>
+                <div id="step4-status" class="step-status status-pending">等待上一步完成...</div>
+                <div id="step4-data" class="data-display">
+                    <strong>更新后的作品数据:</strong>
+                    <pre id="update-data-pre"></pre>
+                </div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">5</div>
+            <div class="step-content">
+                <div class="step-title">删除测试作品</div>
+                <div class="step-description">删除测试作品并验证删除结果</div>
+                <div id="step5-status" class="step-status status-pending">等待上一步完成...</div>
+            </div>
+        </div>
+        
+        <div class="step">
+            <div class="step-number">6</div>
+            <div class="step-content">
+                <div class="step-title">验证数据一致性</div>
+                <div class="step-description">检查最终数据是否与初始状态一致</div>
+                <div id="step6-status" class="step-status status-pending">等待上一步完成...</div>
+                <div id="step6-data" class="data-display">
+                    <strong>最终作品数据:</strong>
+                    <pre id="final-data-pre"></pre>
+                </div>
+            </div>
+        </div>
+        
+        <div id="error-details" class="error-details">
+            <strong>错误详情:</strong>
+            <pre id="error-pre"></pre>
+        </div>
+        
+        <div id="final-result" class="final-result">
+            测试结果将在这里显示
+        </div>
+        
+        <button id="start-test-btn">开始测试</button>
+    </div>
+
+    <!-- 引入 Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        // 页面加载完成后绑定事件
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('start-test-btn').addEventListener('click', runCompleteCrudTest);
+        });
+
+        async function runCompleteCrudTest() {
+            console.log('开始完整 CRUD 操作测试');
+            
+            // 获取 DOM 元素
+            const step1Status = document.getElementById('step1-status');
+            const step2Status = document.getElementById('step2-status');
+            const step3Status = document.getElementById('step3-status');
+            const step4Status = document.getElementById('step4-status');
+            const step5Status = document.getElementById('step5-status');
+            const step6Status = document.getElementById('step6-status');
+            const step2Data = document.getElementById('step2-data');
+            const step3Data = document.getElementById('step3-data');
+            const step4Data = document.getElementById('step4-data');
+            const step6Data = document.getElementById('step6-data');
+            const existingDataPre = document.getElementById('existing-data-pre');
+            const insertDataPre = document.getElementById('insert-data-pre');
+            const updateDataPre = document.getElementById('update-data-pre');
+            const finalDataPre = document.getElementById('final-data-pre');
+            const errorDetails = document.getElementById('error-details');
+            const errorPre = document.getElementById('error-pre');
+            const finalResult = document.getElementById('final-result');
+            const startTestBtn = document.getElementById('start-test-btn');
+            
+            // 隐藏之前的结果
+            step2Data.style.display = 'none';
+            step3Data.style.display = 'none';
+            step4Data.style.display = 'none';
+            step6Data.style.display = 'none';
+            errorDetails.style.display = 'none';
+            finalResult.style.display = 'none';
+            
+            // 禁用按钮
+            startTestBtn.disabled = true;
+            startTestBtn.textContent = '测试进行中...';
+            
+            // 用于存储测试过程中创建的记录ID
+            let testRecordId = null;
+            
+            try {
+                // 步骤 1: 初始化 Supabase 客户端
+                console.log('步骤 1: 初始化 Supabase 客户端');
+                step1Status.className = 'step-status status-in-progress';
+                step1Status.textContent = '正在初始化 Supabase 客户端...';
+                
+                if (typeof supabase === 'undefined') {
+                    throw new Error('Supabase CDN 未加载成功，window.supabase 未定义');
+                }
+                
+                if (typeof supabase.createClient !== 'function') {
+                    throw new Error('createClient 函数不可用');
+                }
+                
+                const supabaseUrl = 'https://hgtcogxsdfhldpvcpabp.supabase.co';
+                const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhndGNvZ3hzZGZobGRwdmNwYWJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMwMTY3MjAsImV4cCI6MjA3ODU5MjcyMH0.GCNBOCUDKXRoaPl2gZJveIz9myYOhlC70W6DIf6iRTc';
+                
+                const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+                
+                if (!supabaseClient) {
+                    throw new Error('Supabase 客户端实例创建失败');
+                }
+                
+                console.log('Supabase 客户端初始化成功');
+                step1Status.className = 'step-status status-success';
+                step1Status.textContent = '✅ Supabase 客户端初始化成功';
+                
+                // 步骤 2: 读取现有数据
+                console.log('步骤 2: 读取现有数据');
+                step2Status.className = 'step-status status-in-progress';
+                step2Status.textContent = '正在查询 works 表...';
+                
+                const { data: existingData, error: readError } = await supabaseClient
+                    .from('works')
+                    .select('id, title, type');
+                
+                if (readError) {
+                    throw new Error(`读取现有数据失败: ${readError.message}`);
+                }
+                
+                console.log(`成功读取到 ${existingData.length} 条现有作品数据`);
+                step2Status.className = 'step-status status-success';
+                step2Status.textContent = `✅ 成功读取到 ${existingData.length} 条现有作品数据`;
+                
+                // 显示现有数据
+                existingDataPre.textContent = JSON.stringify(existingData, null, 2);
+                step2Data.style.display = 'block';
+                
+                // 步骤 3: 创建测试作品
+                console.log('步骤 3: 创建测试作品');
+                step3Status.className = 'step-status status-in-progress';
+                step3Status.textContent = '正在插入测试作品...';
+                
+                // 准备测试数据
+                const testData = {
+                    title: '测试作品 - 周深《光亮》',
+                    type: 'music'
+                };
+                
+                // 插入测试数据
+                const { data: insertData, error: insertError } = await supabaseClient
+                    .from('works')
+                    .insert(testData)
+                    .select();
+                
+                if (insertError) {
+                    throw new Error(`插入测试作品失败: ${insertError.message}`);
+                }
+                
+                testRecordId = insertData[0].id;
+                console.log('测试作品插入成功', insertData[0]);
+                step3Status.className = 'step-status status-success';
+                step3Status.textContent = '✅ 测试作品插入成功';
+                
+                // 显示插入的数据
+                insertDataPre.textContent = JSON.stringify(insertData[0], null, 2);
+                step3Data.style.display = 'block';
+                
+                // 步骤 4: 更新测试作品
+                console.log('步骤 4: 更新测试作品');
+                step4Status.className = 'step-status status-in-progress';
+                step4Status.textContent = '正在更新测试作品...';
+                
+                // 准备更新数据
+                const updateData = {
+                    title: '更新测试作品 - 周深《光亮》(更新版)',
+                    type: 'music'
+                };
+                
+                // 更新测试数据
+                const { data: updatedData, error: updateError } = await supabaseClient
+                    .from('works')
+                    .update(updateData)
+                    .eq('id', testRecordId)
+                    .select();
+                
+                if (updateError) {
+                    throw new Error(`更新测试作品失败: ${updateError.message}`);
+                }
+                
+                console.log('测试作品更新成功', updatedData[0]);
+                step4Status.className = 'step-status status-success';
+                step4Status.textContent = '✅ 测试作品更新成功';
+                
+                // 显示更新后的数据
+                updateDataPre.textContent = JSON.stringify(updatedData[0], null, 2);
+                step4Data.style.display = 'block';
+                
+                // 步骤 5: 删除测试作品
+                console.log('步骤 5: 删除测试作品');
+                step5Status.className = 'step-status status-in-progress';
+                step5Status.textContent = '正在删除测试作品...';
+                
+                // 删除测试数据
+                const { error: deleteError } = await supabaseClient
+                    .from('works')
+                    .delete()
+                    .eq('id', testRecordId);
+                
+                if (deleteError) {
+                    throw new Error(`删除测试作品失败: ${deleteError.message}`);
+                }
+                
+                console.log('测试作品删除成功');
+                step5Status.className = 'step-status status-success';
+                step5Status.textContent = '✅ 测试作品删除成功';
+                
+                // 步骤 6: 验证数据一致性
+                console.log('步骤 6: 验证数据一致性');
+                step6Status.className = 'step-status status-in-progress';
+                step6Status.textContent = '正在验证数据一致性...';
+                
+                // 再次读取数据以验证一致性
+                const { data: finalData, error: finalReadError } = await supabaseClient
+                    .from('works')
+                    .select('id, title, type');
+                
+                if (finalReadError) {
+                    throw new Error(`验证数据一致性时读取数据失败: ${finalReadError.message}`);
+                }
+                
+                // 检查数据是否与初始状态一致
+                if (finalData.length !== existingData.length) {
+                    throw new Error(`数据一致性验证失败: 初始数据量 ${existingData.length}，最终数据量 ${finalData.length}`);
+                }
+                
+                console.log('数据一致性验证通过');
+                step6Status.className = 'step-status status-success';
+                step6Status.textContent = '✅ 数据一致性验证通过';
+                
+                // 显示最终数据
+                finalDataPre.textContent = JSON.stringify(finalData, null, 2);
+                step6Data.style.display = 'block';
+                
+                // 显示最终成功结果
+                finalResult.style.display = 'block';
+                finalResult.className = 'final-result result-success';
+                finalResult.textContent = '🎉 所有 CRUD 操作测试通过！';
+                
+                console.log('完整 CRUD 操作测试完成');
+            } catch (error) {
+                console.error('测试失败:', error);
+                
+                // 显示错误信息
+                errorDetails.style.display = 'block';
+                errorPre.textContent = `${error.message}\n\n堆栈跟踪:\n${error.stack}`;
+                
+                // 更新最终结果
+                finalResult.style.display = 'block';
+                finalResult.className = 'final-result result-error';
+                finalResult.textContent = '❌ 测试失败，请查看错误详情';
+                
+                // 更新步骤状态
+                if (step1Status.textContent.includes('等待') || step1Status.textContent.includes('初始化')) {
+                    step1Status.className = 'step-status status-error';
+                    step1Status.textContent = '❌ 客户端初始化失败';
+                }
+                
+                if (step2Status.textContent.includes('等待') || step2Status.textContent.includes('查询')) {
+                    step2Status.className = 'step-status status-error';
+                    step2Status.textContent = '❌ 读取现有数据失败';
+                }
+                
+                if (step3Status.textContent.includes('等待') || step3Status.textContent.includes('插入')) {
+                    step3Status.className = 'step-status status-error';
+                    step3Status.textContent = '❌ 创建测试作品失败';
+                }
+                
+                if (step4Status.textContent.includes('等待') || step4Status.textContent.includes('更新')) {
+                    step4Status.className = 'step-status status-error';
+                    step4Status.textContent = '❌ 更新测试作品失败';
+                }
+                
+                if (step5Status.textContent.includes('等待') || step5Status.textContent.includes('删除')) {
+                    step5Status.className = 'step-status status-error';
+                    step5Status.textContent = '❌ 删除测试作品失败';
+                }
+                
+                if (step6Status.textContent.includes('等待') || step6Status.textContent.includes('验证')) {
+                    step6Status.className = 'step-status status-error';
+                    step6Status.textContent = '❌ 数据一致性验证失败';
+                }
+                
+                // 尝试清理测试数据（如果存在）
+                if (testRecordId) {
+                    try {
+                        const supabaseUrl = 'https://hgtcogxsdfhldpvcpabp.supabase.co';
+                        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhndGNvZ3hzZGZobGRwdmNwYWJwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMwMTY3MjAsImV4cCI6MjA3ODU5MjcyMH0.GCNBOCUDKXRoaPl2gZJveIz9myYOhlC70W6DIf6iRTc';
+                        const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+                        
+                        await supabaseClient
+                            .from('works')
+                            .delete()
+                            .eq('id', testRecordId);
+                            
+                        console.log('测试数据清理完成');
+                    } catch (cleanupError) {
+                        console.error('测试数据清理失败:', cleanupError);
+                    }
+                }
+            } finally {
+                // 重新启用按钮
+                startTestBtn.disabled = false;
+                startTestBtn.textContent = '重新测试';
+            }
+        }
+    </script>
+</body>
+</html>

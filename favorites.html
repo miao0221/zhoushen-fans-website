@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的收藏 - 周深粉丝网站</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* 页面特定样式 */
+        .favorites-header {
+            text-align: center;
+            padding: 2rem 1rem;
+            background-color: var(--gray-color);
+            margin-bottom: 2rem;
+        }
+
+        .favorites-title {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .favorites-stats {
+            font-size: 1.2rem;
+            color: var(--medium-gray);
+        }
+
+        .favorites-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .favorite-card {
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px var(--shadow);
+            transition: var(--transition-transform);
+            position: relative;
+        }
+
+        .favorite-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+            z-index: 1;
+        }
+
+        .favorite-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px var(--shadow-hover);
+        }
+
+        .favorite-cover {
+            width: 100%;
+            height: 200px;
+            background-color: var(--light-gray);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--medium-gray);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .favorite-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .favorite-info {
+            padding: 1rem;
+        }
+
+        .favorite-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        .favorite-type {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .favorite-description {
+            color: var(--medium-gray);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .favorite-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--medium-gray);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .remove-favorite-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .remove-favorite-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .no-favorites {
+            text-align: center;
+            padding: 3rem;
+            color: var(--medium-gray);
+        }
+
+        .no-favorites h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .go-home-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .go-home-btn:hover {
+            background-color: var(--primary-color-dark);
+            transform: translateY(-2px);
+        }
+
+        /* 加载动画 */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .favorites-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .favorites-header {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav>
+        <div class="nav-container">
+            <a href="index.html" class="logo">深度深空</a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="index.html#music">音乐作品</a></li>
+                <li><a href="index.html#video">视频专区</a></li>
+                <li><a href="favorites.html" class="active">我的收藏</a></li>
+            </ul>
+            <div class="auth-container">
+                <!-- 未登录状态 -->
+                <div class="auth-buttons">
+                    <button id="loginBtn">登录</button>
+                    <button id="registerBtn">注册</button>
+                </div>
+                
+                <!-- 登录后状态 -->
+                <div class="user-info" style="display: none;">
+                    <span id="welcomeText">欢迎，</span>
+                    <button id="logoutBtn">退出</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 收藏页面主体 -->
+    <header class="favorites-header">
+        <h1 class="favorites-title">我的收藏</h1>
+        <p class="favorites-stats">已收藏 <span id="favoriteCount">0</span> 个作品</p>
+    </header>
+
+    <main class="favorites-content">
+        <div id="favoritesContainer" class="favorites-grid">
+            <!-- 收藏内容将通过JavaScript动态加载 -->
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>正在加载收藏内容...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <h3>深度深空 - 周深粉丝网站</h3>
+            <ul class="social-links">
+                <li><a href="#">微博</a></li>
+                <li><a href="#">微信</a></li>
+                <li><a href="#">B站</a></li>
+                <li><a href="#">网易云音乐</a></li>
+            </ul>
+            <p class="copyright">Copyright © 2023 深度深空 - 周深粉丝网站. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- 登录/注册模态框 -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <div class="modal-header">
+                <h2>用户认证</h2>
+            </div>
+            
+            <!-- 选项卡 -->
+            <div class="tab">
+                <button class="tablinks active" id="loginTab">登录</button>
+                <button class="tablinks" id="registerTab">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
+            <div id="loginForm" class="tabcontent">
+                <form>
+                    <div class="form-group">
+                        <label for="loginIdentifier">邮箱:</label>
+                        <input type="email" id="loginIdentifier" name="identifier" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">密码:</label>
+                        <input type="password" id="loginPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="submit-btn">登录</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 注册表单 -->
+            <div id="registerForm" class="tabcontent" style="display: none;">
+                <form>
+                    <div class="form-group">
+                        <label for="registerUsername">用户名:</label>
+                        <input type="text" id="registerUsername" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">邮箱:</label>
+                        <input type="email" id="registerEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">密码:</label>
+                        <input type="password" id="registerPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">确认密码:</label>
+                        <input type="password" id="registerConfirmPassword" name="confirmPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="submit-btn">注册</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="js/auth-status.js"></script>
+    <!-- Supabase客户端配置 -->
+    <script src="js/supabase-config.js"></script>
+    <!-- Supabase认证模块 -->
+    <script src="js/supabase-auth.js"></script>
+    <!-- 收藏功能管理器 -->
+    <script src="js/favorites-manager.js"></script>
+    <script>
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('收藏页面加载完成，开始初始化...');
+            
+            try {
+                // 确保Supabase客户端已初始化
+                if (typeof window.initializeSupabase === 'function') {
+                    await window.initializeSupabase();
+                    console.log('Supabase客户端初始化完成');
+                }
+                
+                // 检查用户登录状态
+                await checkUserStatus();
+                
+                // 加载收藏内容
+                await loadFavorites();
+                
+                // 监听认证状态变化
+                setupAuthStateListener();
+            } catch (error) {
+                console.error('初始化收藏页面时出错:', error);
+                showErrorMessage('页面初始化失败，请刷新页面重试');
+            }
+        });
+
+        /**
+         * 设置认证状态监听器
+         */
+        function setupAuthStateListener() {
+            // 如果使用Supabase Auth，监听认证状态变化
+            if (typeof supabaseAuth !== 'undefined') {
+                // 监听登录事件
+                supabaseAuth.on('login', async function(data) {
+                    console.log('监听到登录事件:', data);
+                    updateAuthUI(true, data.user);
+                    await loadFavorites();
+                });
+                
+                // 监听退出事件
+                supabaseAuth.on('logout', function() {
+                    console.log('监听到退出事件');
+                    updateAuthUI(false, null);
+                    showLoginPrompt(document.getElementById('favoritesContainer'));
+                    updateFavoriteCount(0);
+                });
+                
+                // 监听状态变化事件
+                supabaseAuth.on('statusChange', async function(status) {
+                    console.log('监听到状态变化事件:', status);
+                    updateAuthUI(status.isLoggedIn, status.user);
+                    if (status.isLoggedIn) {
+                        await loadFavorites();
+                    } else {
+                        showLoginPrompt(document.getElementById('favoritesContainer'));
+                        updateFavoriteCount(0);
+                    }
+                });
+            }
+        }
+
+        /**
+         * 检查用户登录状态
+         */
+        async function checkUserStatus() {
+            console.log('检查用户登录状态...');
+            
+            try {
+                // 检查Supabase Auth状态
+                if (typeof supabaseAuth !== 'undefined') {
+                    // 确保Supabase Auth已初始化
+                    if (typeof supabaseAuth.init === 'function') {
+                        await supabaseAuth.init();
+                    }
+                    
+                    // 检查当前会话
+                    const sessionStatus = await supabaseAuth.checkSession();
+                    if (sessionStatus.isLoggedIn) {
+                        console.log('用户已通过Supabase Auth登录');
+                        updateAuthUI(true, sessionStatus.user);
+                        return true;
+                    }
+                }
+                
+                // 检查旧的AuthStatus状态
+                if (typeof authStatus !== 'undefined' && authStatus.isLoggedIn) {
+                    console.log('用户已通过旧AuthStatus登录');
+                    updateAuthUI(true, authStatus.currentUser);
+                    return true;
+                }
+                
+                console.log('用户未登录');
+                updateAuthUI(false, null);
+                return false;
+            } catch (error) {
+                console.error('检查用户状态时出错:', error);
+                updateAuthUI(false, null);
+                return false;
+            }
+        }
+
+        /**
+         * 更新认证UI状态
+         * @param {boolean} isLoggedIn - 是否已登录
+         * @param {Object} user - 用户信息
+         */
+        function updateAuthUI(isLoggedIn, user) {
+            const authButtons = document.querySelector('.auth-buttons');
+            const userInfo = document.querySelector('.user-info');
+            const welcomeText = document.getElementById('welcomeText');
+            
+            if (isLoggedIn && user && authButtons && userInfo && welcomeText) {
+                // 用户已登录，显示用户信息
+                authButtons.style.display = 'none';
+                userInfo.style.display = 'flex';
+                // 显示用户邮箱或ID
+                const displayName = user.email || user.id;
+                welcomeText.textContent = `欢迎，${displayName}`;
+            } else if (authButtons && userInfo) {
+                // 用户未登录，显示登录/注册按钮
+                authButtons.style.display = 'block';
+                userInfo.style.display = 'none';
+            }
+        }
+
+        /**
+         * 加载收藏内容
+         */
+        async function loadFavorites() {
+            console.log('开始加载收藏内容...');
+            
+            const container = document.getElementById('favoritesContainer');
+            if (!container) {
+                console.error('未找到收藏内容容器');
+                return;
+            }
+            
+            try {
+                // 显示加载状态
+                container.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>正在加载收藏内容...</p>
+                    </div>
+                `;
+                
+                // 检查用户是否已登录
+                let isLoggedIn = false;
+                let user = null;
+                
+                if (typeof supabaseAuth !== 'undefined') {
+                    isLoggedIn = supabaseAuth.isLoggedIn;
+                    user = supabaseAuth.currentUser;
+                    console.log('使用Supabase Auth检查登录状态:', { isLoggedIn, user });
+                } else if (typeof authStatus !== 'undefined') {
+                    isLoggedIn = authStatus.isLoggedIn;
+                    user = authStatus.currentUser;
+                    console.log('使用旧AuthStatus检查登录状态:', { isLoggedIn, user });
+                }
+                
+                if (!isLoggedIn) {
+                    // 用户未登录，显示登录提示
+                    showLoginPrompt(container);
+                    return;
+                }
+                
+                // 用户已登录，使用FavoritesManager获取收藏列表
+                if (typeof favoritesManager !== 'undefined') {
+                    console.log('使用FavoritesManager获取收藏列表');
+                    const result = await favoritesManager.getUserFavorites();
+                    if (result.success) {
+                        displayFavorites(container, result.data);
+                        updateFavoriteCount(result.data.length);
+                        return;
+                    } else {
+                        throw new Error(result.error);
+                    }
+                }
+                
+                // 回退到旧的API方式
+                console.log('回退到旧的API方式获取收藏列表');
+                let headers = {};
+                if (typeof supabaseAuth !== 'undefined' && supabaseAuth.supabase) {
+                    // 使用Supabase Auth获取用户session并构造Authorization头部
+                    const { data: { session } } = await supabaseAuth.supabase.auth.getSession();
+                    if (session) {
+                        headers['Authorization'] = `Bearer ${session.access_token}`;
+                    }
+                } else if (typeof authStatus !== 'undefined') {
+                    // 使用旧的AuthStatus获取认证头部信息
+                    headers = authStatus.getAuthHeaders();
+                }
+                
+                if (!headers['Authorization']) {
+                    throw new Error('未找到认证信息');
+                }
+                
+                const response = await fetch('http://localhost:3000/api/favorites', {
+                    headers: headers
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        // 认证失败，清除本地认证状态
+                        if (typeof supabaseAuth !== 'undefined') {
+                            await supabaseAuth.signOut();
+                        } else if (typeof authStatus !== 'undefined') {
+                            authStatus.logout();
+                        }
+                        showLoginPrompt(container);
+                        return;
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const text = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseError) {
+                    console.error('解析响应JSON时出错:', parseError);
+                    throw new Error(`服务器响应格式错误: ${text}`);
+                }
+                
+                if (data.status === 'success') {
+                    displayFavorites(container, data.data);
+                    updateFavoriteCount(data.data.length);
+                } else {
+                    throw new Error(data.message || '获取收藏内容失败');
+                }
+            } catch (error) {
+                console.error('加载收藏内容时出错:', error);
+                showErrorMessage('加载收藏内容失败，请稍后重试');
+            }
+        }
+
+        /**
+         * 显示收藏内容
+         * @param {HTMLElement} container - 容器元素
+         * @param {Array} favorites - 收藏数据数组
+         */
+        function displayFavorites(container, favorites) {
+            if (!favorites || favorites.length === 0) {
+                container.innerHTML = `
+                    <div class="no-favorites">
+                        <h3>暂无收藏</h3>
+                        <p>您还没有收藏任何作品</p>
+                        <a href="index.html" class="go-home-btn">去首页看看</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 清空容器
+            container.innerHTML = '';
+            
+            // 为每个收藏作品创建卡片
+            favorites.forEach(favorite => {
+                const card = createFavoriteCard(favorite);
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * 创建收藏卡片元素
+         * @param {Object} favorite - 收藏作品对象
+         * @returns {HTMLElement} 卡片元素
+         */
+        function createFavoriteCard(favorite) {
+            const card = document.createElement('div');
+            card.className = 'favorite-card';
+            
+            card.innerHTML = `
+                <div class="favorite-cover">
+                    <img src="${favorite.cover_url || '/images/placeholder.jpg'}" alt="${favorite.title}" onerror="this.src='/images/placeholder.jpg'">
+                </div>
+                <div class="favorite-info">
+                    <span class="favorite-type">${favorite.type === 'music' ? '音乐' : '视频'}</span>
+                    <h3 class="favorite-title">${favorite.title}</h3>
+                    <p class="favorite-description">${favorite.description || '暂无描述'}</p>
+                    <div class="favorite-meta">
+                        <span>收藏时间: ${formatDate(favorite.created_at)}</span>
+                    </div>
+                    <button class="remove-favorite-btn" data-work-id="${favorite.id}" data-favorite-id="${favorite.favorite_id}">
+                        取消收藏
+                    </button>
+                </div>
+            `;
+            
+            // 为取消收藏按钮添加事件监听器
+            const removeBtn = card.querySelector('.remove-favorite-btn');
+            removeBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                await removeFavorite(favorite.id, card);
+            });
+            
+            return card;
+        }
+
+        /**
+         * 格式化日期
+         * @param {string} dateStr - 日期字符串
+         * @returns {string} 格式化后的日期
+         */
+        function formatDate(dateStr) {
+            if (!dateStr) return '未知';
+            
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+        }
+
+        /**
+         * 取消收藏
+         * @param {string} workId - 作品ID
+         * @param {HTMLElement} cardElement - 卡片元素
+         */
+        async function removeFavorite(workId, cardElement) {
+            console.log('取消收藏作品:', workId);
+            
+            if (!confirm('确定要取消收藏这个作品吗？')) {
+                return;
+            }
+            
+            try {
+                // 显示加载状态
+                const removeBtn = cardElement.querySelector('.remove-favorite-btn');
+                const originalText = removeBtn.textContent;
+                removeBtn.textContent = '处理中...';
+                removeBtn.disabled = true;
+                
+                // 使用FavoritesManager取消收藏
+                if (typeof favoritesManager !== 'undefined') {
+                    const result = await favoritesManager.removeFavorite(workId);
+                    if (!result.success) {
+                        throw new Error(result.error);
+                    }
+                } else {
+                    // 获取认证头部信息
+                    let headers = {};
+                    if (typeof supabaseAuth !== 'undefined' && supabaseAuth.isLoggedIn) {
+                        // 使用Supabase Auth获取用户session并构造Authorization头部
+                        const { data: { session } } = await supabaseAuth.supabase.auth.getSession();
+                        if (session) {
+                            headers['Authorization'] = `Bearer ${session.access_token}`;
+                        }
+                    } else if (typeof authStatus !== 'undefined' && authStatus.isLoggedIn) {
+                        // 使用旧的AuthStatus获取认证头部信息
+                        headers = authStatus.getAuthHeaders();
+                    }
+                    
+                    if (!headers['Authorization']) {
+                        throw new Error('未找到认证信息');
+                    }
+                    
+                    const response = await fetch(`http://localhost:3000/api/favorites/${workId}`, {
+                        method: 'DELETE',
+                        headers: headers
+                    });
+                    
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            // 认证失败，清除本地认证状态
+                            if (typeof supabaseAuth !== 'undefined') {
+                                await supabaseAuth.signOut();
+                            } else if (typeof authStatus !== 'undefined') {
+                                authStatus.logout();
+                            }
+                            alert('登录已过期，请重新登录');
+                            window.location.reload();
+                            return;
+                        }
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const text = await response.text();
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (parseError) {
+                        console.error('解析响应JSON时出错:', parseError);
+                        throw new Error(`服务器响应格式错误: ${text}`);
+                    }
+                    
+                    if (data.status !== 'success') {
+                        throw new Error(data.message || '取消收藏失败');
+                    }
+                }
+                
+                // 从页面中移除卡片
+                cardElement.remove();
+                
+                // 更新收藏计数
+                const countElement = document.getElementById('favoriteCount');
+                if (countElement) {
+                    const currentCount = parseInt(countElement.textContent) || 0;
+                    countElement.textContent = Math.max(0, currentCount - 1);
+                }
+                
+                alert('已取消收藏');
+            } catch (error) {
+                console.error('取消收藏时出错:', error);
+                alert(`取消收藏失败: ${error.message}`);
+            } finally {
+                // 恢复按钮状态
+                const removeBtn = cardElement.querySelector('.remove-favorite-btn');
+                if (removeBtn) {
+                    removeBtn.textContent = '取消收藏';
+                    removeBtn.disabled = false;
+                }
+            }
+        }
+
+        /**
+         * 更新收藏计数
+         * @param {number} count - 收藏数量
+         */
+        function updateFavoriteCount(count) {
+            const countElement = document.getElementById('favoriteCount');
+            if (countElement) {
+                countElement.textContent = count;
+            }
+        }
+
+        /**
+         * 显示登录提示
+         * @param {HTMLElement} container - 容器元素
+         */
+        function showLoginPrompt(container) {
+            container.innerHTML = `
+                <div class="no-favorites">
+                    <h3>请先登录</h3>
+                    <p>查看收藏内容需要先登录账户</p>
+                    <button id="loginPromptBtn" class="go-home-btn">立即登录</button>
+                </div>
+            `;
+            
+            // 为登录按钮添加事件监听器
+            const loginBtn = document.getElementById('loginPromptBtn');
+            if (loginBtn) {
+                loginBtn.addEventListener('click', () => {
+                    const modal = document.getElementById('authModal');
+                    if (modal) {
+                        modal.style.display = 'block';
+                    }
+                });
+            }
+        }
+
+        /**
+         * 显示错误消息
+         * @param {string} message - 错误消息
+         */
+        function showErrorMessage(message) {
+            const container = document.getElementById('favoritesContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="no-favorites">
+                        <h3>加载失败</h3>
+                        <p>${message}</p>
+                        <button id="retryBtn" class="go-home-btn">重新加载</button>
+                    </div>
+                `;
+                
+                // 为重试按钮添加事件监听器
+                const retryBtn = document.getElementById('retryBtn');
+                if (retryBtn) {
+                    retryBtn.addEventListener('click', loadFavorites);
+                }
+            }
+        }
+
+        // 绑定退出按钮事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async function() {
+                    try {
+                        if (typeof supabaseAuth !== 'undefined') {
+                            await supabaseAuth.signOut();
+                        } else if (typeof authStatus !== 'undefined') {
+                            authStatus.logout();
+                        }
+                        window.location.reload();
+                    } catch (error) {
+                        console.error('退出登录时出错:', error);
+                        alert('退出登录失败，请刷新页面重试');
+                    }
+                });
+            }
+            
+            // 绑定登录/注册按钮事件
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            
+            if (loginBtn) {
+                loginBtn.addEventListener('click', () => {
+                    const modal = document.getElementById('authModal');
+                    const loginTab = document.getElementById('loginTab');
+                    if (modal && loginTab) {
+                        modal.style.display = 'block';
+                        // 激活登录选项卡
+                        loginTab.click();
+                    }
+                });
+            }
+            
+            if (registerBtn) {
+                registerBtn.addEventListener('click', () => {
+                    const modal = document.getElementById('authModal');
+                    const registerTab = document.getElementById('registerTab');
+                    if (modal && registerTab) {
+                        modal.style.display = 'block';
+                        // 激活注册选项卡
+                        registerTab.click();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

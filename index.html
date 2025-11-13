@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="周深粉丝网站 - 专注分享周深的音乐作品、视频和最新动态">
+    <meta name="keywords" content="周深, 音乐, 歌手, 粉丝网站">
+    <title>周深粉丝网站 - 深度深空</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth-modal.css">
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">深度深空</a>
+            <ul class="nav-links">
+                <li><a href="#">首页</a></li>
+                <li><a href="#music">音乐作品</a></li>
+                <li><a href="#video">视频专区</a></li>
+                <li><a href="favorites.html">我的收藏</a></li>
+                <li><a href="#contact">留言区</a></li>
+            </ul>
+            <div class="auth-container">
+                <!-- 未登录状态 -->
+                <div class="auth-buttons">
+                    <button id="loginBtn">登录</button>
+                    <button id="registerBtn">注册</button>
+                </div>
+                
+                <!-- 登录后状态 -->
+                <div class="user-info" style="display: none;">
+                    <span id="welcomeText">欢迎，</span>
+                    <button id="logoutBtn">退出</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Banner区域 -->
+    <section class="banner">
+        <h1>欢迎来到周深粉丝网站</h1>
+        <p>在这里，与我们一起感受天籁之音，分享音乐感动</p>
+        <button class="banner-btn">了解更多</button>
+    </section>
+
+    <!-- 欢迎板块 -->
+    <section class="content-section welcome">
+        <div class="welcome-content">
+            <h2 class="section-title">欢迎来到深度深空</h2>
+            <p>这里是周深粉丝的聚集地，我们致力于分享周深的音乐作品、演出视频、最新动态以及一切与他相关的内容。无论你是新粉还是老粉，都能在这里找到属于你的音乐感动。</p>
+        </div>
+    </section>
+
+    <!-- 最新音乐 -->
+    <section class="content-section music" id="music">
+        <h2 class="section-title">最新音乐</h2>
+        <div class="music-grid">
+            <!-- 音乐卡片1 -->
+            <div class="music-card">
+                <div class="music-cover glass-reflection">
+                    <img src="/images/placeholder.jpg" alt="音乐封面占位图">
+                </div>
+                <div class="music-info">
+                    <h3>光亮</h3>
+                    <p>电视剧《斛珠夫人》片头曲</p>
+                    <p>发行日期: 2021-10-01</p>
+                    <p>时长: 04:15</p>
+                    <button class="play-btn">▶</button>
+                    <button class="favorite-btn">
+                        <span class="heart-icon">♡</span>
+                        <span class="favorite-text">收藏</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 音乐卡片2 -->
+            <div class="music-card">
+                <div class="music-cover glass-reflection">
+                    <img src="/images/placeholder.jpg" alt="音乐封面占位图">
+                </div>
+                <div class="music-info">
+                    <h3>茧</h3>
+                    <p>电影《司藤》主题曲</p>
+                    <p>发行日期: 2021-03-01</p>
+                    <p>时长: 03:58</p>
+                    <button class="play-btn">▶</button>
+                    <button class="favorite-btn">
+                        <span class="heart-icon">♡</span>
+                        <span class="favorite-text">收藏</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 音乐卡片3 -->
+            <div class="music-card">
+                <div class="music-cover glass-reflection">
+                    <img src="/images/placeholder.jpg" alt="音乐封面占位图">
+                </div>
+                <div class="music-info">
+                    <h3>可梦</h3>
+                    <p>王者荣耀·世冠限定皮肤主题曲</p>
+                    <p>发行日期: 2021-07-01</p>
+                    <p>时长: 03:42</p>
+                    <button class="play-btn">▶</button>
+                    <button class="favorite-btn">
+                        <span class="heart-icon">♡</span>
+                        <span class="favorite-text">收藏</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 音乐卡片4 -->
+            <div class="music-card">
+                <div class="music-cover glass-reflection">
+                    <img src="/images/placeholder.jpg" alt="音乐封面占位图">
+                </div>
+                <div class="music-info">
+                    <h3>繁星璀璨的天空</h3>
+                    <p>电视剧《光荣与梦想》致敬曲</p>
+                    <p>发行日期: 2021-05-01</p>
+                    <p>时长: 04:28</p>
+                    <button class="play-btn">▶</button>
+                    <button class="favorite-btn">
+                        <span class="heart-icon">♡</span>
+                        <span class="favorite-text">收藏</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 热门视频 -->
+    <section class="content-section video" id="video">
+        <h2 class="section-title">热门视频</h2>
+        <div class="video-grid">
+            <!-- 视频卡片1 -->
+            <div class="video-card">
+                <div class="video-thumbnail glass-reflection">
+                    <img src="/images/placeholder.jpg" alt="视频缩略图占位图">
+                    <div class="video-play-icon">▶</div>
+                </div>
+                <div class="video-info">
+                    <h3>周深《光亮》MV</h3>
+                    <p>《斛珠夫人》片头曲，周深倾情演绎</p>
+                    <p>发行日期: 2021-10-01</p>
+                    <p>时长: 04:15</p>
+                    <button class="favorite-btn">
+                        <span class="heart-icon">♡</span>
+                        <span class="favorite-text">收藏</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 视频卡片2 -->
+            <div class="video-card">
+                <div class="video-thumbnail glass-reflection">
+                    <img src="/images/placeholder.jpg" alt="视频缩略图占位图">
+                    <div class="video-play-icon">▶</div>
+                </div>
+                <div class="video-info">
+                    <h3>周深现场演唱《大鱼》</h3>
+                    <p>国家大剧院精彩现场，空灵嗓音震撼人心</p>
+                    <p>发行日期: 2020-05-01</p>
+                    <p>时长: 05:20</p>
+                    <button class="favorite-btn">
+                        <span class="heart-icon">♡</span>
+                        <span class="favorite-text">收藏</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 视频卡片3 -->
+            <div class="video-card">
+                <div class="video-thumbnail glass-reflection">
+                    <img src="/images/placeholder.jpg" alt="视频缩略图占位图">
+                    <div class="video-play-icon">▶</div>
+                </div>
+                <div class="video-info">
+                    <h3>周深《和光同尘》</h3>
+                    <p>《大明风华》片尾曲，温暖治愈的歌声</p>
+                    <p>发行日期: 2019-12-01</p>
+                    <p>时长: 04:38</p>
+                    <button class="favorite-btn">
+                        <span class="heart-icon">♡</span>
+                        <span class="favorite-text">收藏</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据统计 -->
+    <section class="content-section stats">
+        <h2 class="section-title">数据统计</h2>
+        <div class="stats-grid">
+            <div class="stat-card glass-reflection">
+                <div class="stat-number">128</div>
+                <div class="stat-label">音乐作品</div>
+            </div>
+            <div class="stat-card glass-reflection">
+                <div class="stat-number">56</div>
+                <div class="stat-label">热门视频</div>
+            </div>
+            <div class="stat-card glass-reflection">
+                <div class="stat-number">3.2M</div>
+                <div class="stat-label">粉丝数量</div>
+            </div>
+            <div class="stat-card glass-reflection">
+                <div class="stat-number">25</div>
+                <div class="stat-label">获奖记录</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="footer-content">
+            <h3>深度深空 - 周深粉丝网站</h3>
+            <ul class="social-links">
+                <li><a href="#">微博</a></li>
+                <li><a href="#">微信</a></li>
+                <li><a href="#">B站</a></li>
+                <li><a href="#">网易云音乐</a></li>
+            </ul>
+            <p class="copyright">Copyright © 2023 深度深空 - 周深粉丝网站. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- 登录/注册模态框 -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <div class="modal-header">
+                <h2>用户认证</h2>
+            </div>
+            
+            <!-- 选项卡 -->
+            <div class="tab">
+                <button class="tablinks active" id="loginTab">登录</button>
+                <button class="tablinks" id="registerTab">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
+            <div id="loginForm" class="tabcontent">
+                <form>
+                    <div class="form-group">
+                        <label for="loginIdentifier">邮箱:</label>
+                        <input type="email" id="loginIdentifier" name="identifier" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">密码:</label>
+                        <input type="password" id="loginPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="submit-btn">登录</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 注册表单 -->
+            <div id="registerForm" class="tabcontent" style="display: none;">
+                <form>
+                    <div class="form-group">
+                        <label for="registerUsername">用户名:</label>
+                        <input type="text" id="registerUsername" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">邮箱:</label>
+                        <input type="email" id="registerEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">密码:</label>
+                        <input type="password" id="registerPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">确认密码:</label>
+                        <input type="password" id="registerConfirmPassword" name="confirmPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="submit-btn">注册</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript文件 -->
+    <script src="js/auth-status.js"></script>
+    <!-- Supabase客户端配置 -->
+    <script src="js/supabase-config.js"></script>
+    <!-- Supabase认证模块 -->
+    <script src="js/supabase-auth.js"></script>
+    <!-- 收藏功能管理器 -->
+    <script src="js/favorites-manager.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/modal.js"></script>
+</body>
+</html>
